@@ -13,9 +13,8 @@ import {
 } from './github';
 import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
-import { parseReview, REVIEW_PROMPT, REVIEW_URL } from './review-prompt';
+import { parseReview, reviewPrompt, REVIEW_URL } from './review-prompt';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
-import type { Experiment } from '../../data/experiments';
 
 export const DEFAULT_REPO = 'warabimochi-succubus-atelier/doll-technical-laboratory';
 const MAX_PHOTOS = 5;
@@ -247,42 +246,17 @@ export function initPostApp() {
     showError(formError, '');
   };
 
-  // ---- 実験技術（メイク・アイ・造形） ----
-  const experimentBoxes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="experiment"]')];
-  const checkedExperiments = () =>
-    experimentBoxes()
-      .filter((c) => c.checked)
-      .map((c) => c.value as Experiment);
-
-  // ---- 前回の材料を入れる（ビルド時に埋め込んだ、実験技術ごとの最新ログの使用材料） ----
-  const lastUsed: Partial<Record<Experiment, { title: string; date: string; used: string[] }>> = JSON.parse(
-    document.body.dataset.lastUsed ?? '{}',
-  );
-  const fillUsedBtn = $<HTMLButtonElement>('fill-used');
+  // ---- 前回の材料を入れる（ビルド時に埋め込んだ、使用材料のあるいちばん新しいログの材料） ----
+  const lastUsed: { title: string; date: string; used: string[] } | null = JSON.parse(document.body.dataset.lastUsed ?? 'null');
   const fillUsedNote = $('fill-used-note');
   const FILL_HINT = fillUsedNote.textContent ?? '';
-  const updateFillUsed = () => {
-    const picked = checkedExperiments();
-    const sources = picked.filter((e) => lastUsed[e]);
-    fillUsedBtn.disabled = sources.length === 0;
-    fillUsedNote.textContent = !picked.length
-      ? FILL_HINT
-      : sources.length
-        ? `前回：${sources.map((e) => `${e}は${lastUsed[e]!.date}「${lastUsed[e]!.title}」`).join('、')}`
-        : `${picked.join('・')}の前回のログに使用材料がありません。`;
-  };
-  form.addEventListener('change', (e) => {
-    if ((e.target as HTMLInputElement).name === 'experiment') updateFillUsed();
-  });
   // reset イベントは値が戻る前に来るので、戻ったあとで表示を合わせる
-  form.addEventListener('reset', () => setTimeout(updateFillUsed));
+  form.addEventListener('reset', () => setTimeout(() => (fillUsedNote.textContent = FILL_HINT)));
   // すでに書いてある材料は残し、まだない材料だけを下に足す
-  fillUsedBtn.addEventListener('click', () => {
+  $('fill-used').addEventListener('click', () => {
     const current = splitLines(fields.used.value);
     const have = new Set(current);
-    const add = checkedExperiments()
-      .flatMap((e) => lastUsed[e]?.used ?? [])
-      .filter((u) => !have.has(u) && have.add(u));
+    const add = (lastUsed?.used ?? []).filter((u) => !have.has(u) && have.add(u));
     if (add.length) fields.used.value = [...current, ...add].join('\n');
     fillUsedNote.textContent = add.length ? `材料を${add.length}件入れました。` : '前回の材料はすべて入っています。';
   });
@@ -292,7 +266,7 @@ export function initPostApp() {
   const copyReviewNote = $('copy-review-note');
   $('copy-review').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(REVIEW_PROMPT);
+      await navigator.clipboard.writeText(reviewPrompt($<HTMLInputElement>('review-eye').checked));
       copyReviewNote.textContent = 'コピーしました。';
       const link = document.createElement('a');
       link.href = REVIEW_URL;
@@ -348,8 +322,6 @@ export function initPostApp() {
     form.reset();
     title.value = log.title;
     date.value = log.date;
-    experimentBoxes().forEach((c) => (c.checked = log.experiments.includes(c.value as Experiment)));
-    updateFillUsed();
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
@@ -360,7 +332,6 @@ export function initPostApp() {
   const readForm = () => ({
     date: date.value || nowInJapan().date,
     title: title.value.trim(),
-    experiments: checkedExperiments(),
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),

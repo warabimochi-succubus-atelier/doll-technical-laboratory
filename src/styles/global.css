@@ -137,7 +137,6 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 .log-list li a { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding: .5rem 0; border-bottom: 1px dashed var(--border); color: var(--text); }
 .log-list time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .log-title { font-weight: 700; }
-.log-techs { color: var(--accent); }
 
 .log-meta { display: grid; grid-template-columns: 6em 1fr; gap: .25rem; margin: 0 0 .75rem; }
 .log-meta dt { color: var(--muted); }
@@ -203,7 +202,9 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 .reaction { font-family: var(--font-title); font-weight: 500; }
 .reaction-note { margin-left: .4rem; font-size: .75rem; color: var(--muted); }
 
-/* 次の見出しとの間を、実験技術のタグの段落のあとと同じだけ空ける */
+/* 次の見出しとの間を空ける */
+.log-section { margin-bottom: 1rem; }
+.log-section:empty { display: none; }
 .used-list { margin: 0 0 1rem; padding-left: 1.25rem; }
 
 .prose:empty { display: none; }

@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { reactions } from '../data/reactions';
 // 文言は docs/concept.md と docs/policy.md（運用方針の原文）を短くまとめたもの
 
-// 研究分野は制作ログの実験技術（src/data/experiments.ts）と同じ3つ。中身は作業の工程で分けている
+// 研究分野。中身は作業の工程で分けている
 const fieldList = [
   { name: 'メイク研究', items: ['下書き', '表現手法', '仕上げ'] },
   { name: 'アイ研究', items: ['虹彩表現', 'レジンの扱い'] },
@@ -46,7 +46,6 @@ const fieldList = [
     <h2>研究の進め方</h2>
     <p>
       制作のたびに<strong>「今日はどの技法を試してみるか」</strong>を意識して取り組み、<a href={url('/logs/')}>制作ログ</a>に残します。
-      制作ログには、メイク・アイ・造形のどれを実験したかを付けます。
       研究成果は どやぁ／ぐぬぬ に分けて書き、トップページの★として積み上がります。
     </p>
     <p>

@@ -14,6 +14,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const date = formatDate(entry.data.date);
+// メモ（本文）が空なら見出しごと出さない
+const hasMemo = Boolean(entry.body?.trim());
 ---
 <BaseLayout title={`${date} ${entry.data.title}`}>
   <article class="card">
@@ -21,13 +23,6 @@ const date = formatDate(entry.data.date);
     <h1>{entry.data.title}</h1>
 
     <LogPhotos log={entry} />
-
-    {entry.data['実験技術'].length > 0 && (
-      <>
-        <h2>実験技術</h2>
-        <p>{entry.data['実験技術'].map((e) => <span class="tag">{e}</span>)}</p>
-      </>
-    )}
 
     {entry.data['使用材料'].length > 0 && (
       <>
@@ -39,9 +34,7 @@ const date = formatDate(entry.data.date);
     )}
 
     <h2>研究成果</h2>
-    <Impressions log={entry} />
-
-    <div class="prose log-body"><Content /></div>
+    <div class="log-section"><Impressions log={entry} /></div>
 
     {entry.data['改善提案'].length > 0 && (
       <>
@@ -49,6 +42,13 @@ const date = formatDate(entry.data.date);
         <ul class="used-list">
           {entry.data['改善提案'].map((s) => <li>{s}</li>)}
         </ul>
+      </>
+    )}
+
+    {hasMemo && (
+      <>
+        <h2>メモ</h2>
+        <div class="prose log-body"><Content /></div>
       </>
     )}
   </article>

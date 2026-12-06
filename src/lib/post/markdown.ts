@@ -1,6 +1,5 @@
 // 投稿内容から制作ログ（src/content/logs/*.md）を作る。
 // 形式はサイトの制作ログと同じ（src/content.config.ts）。
-import { experiments, type Experiment } from '../../data/experiments';
 
 export interface LogInput {
   date: string; // YYYY-MM-DD
@@ -8,7 +7,6 @@ export interface LogInput {
   photos: string[]; // public/images/logs/ のファイル名
   photoCaptions: string[]; // 写真ごとの短い見出し（なければ空文字）。photos と同じ順
   cover: string; // 代表写真のファイル名（photos のどれか。空なら1枚目）
-  experiments: Experiment[]; // 実験技術（メイク・アイ・造形）
   used: string[]; // 使用材料
   doya: string[];
   gunu: string[];
@@ -31,7 +29,6 @@ export function buildLogMarkdown(input: LogInput): string {
     ...(input.cover && input.photos.includes(input.cover) ? [`cover: ${quote(input.cover)}`] : []),
     // 見出しが1つもないときは項目ごと書かない
     ...(input.photoCaptions.some(Boolean) ? [list('photoCaptions', input.photos.map((_, i) => input.photoCaptions[i] ?? ''))] : []),
-    list('実験技術', input.experiments),
     list('使用材料', input.used),
     list('どやぁ', input.doya),
     list('ぐぬぬ', input.gunu),
@@ -136,8 +133,6 @@ export function parseLogMarkdown(text: string): LogInput {
     photos: arr('photos'),
     photoCaptions: arr('photoCaptions'),
     cover: str('cover'),
-    // 知らない名前（以前の techniques: の技法など）は読み捨てる。サイトのビルドが止まらないように
-    experiments: arr('実験技術').filter((e): e is Experiment => (experiments as readonly string[]).includes(e)),
     // 以前は「使ったもの」「使った材料」という名前だったので、そちらも読む
     used: [...arr('使用材料'), ...arr('使った材料'), ...arr('使ったもの')],
     doya: arr('どやぁ'),

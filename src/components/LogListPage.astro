@@ -40,12 +40,6 @@ const pages = Array.from({ length: total }, (_, i) => i + 1);
             </h2>
             <dl class="log-meta">
               <dt>件名</dt><dd>{log.data.title}</dd>
-              {log.data['実験技術'].length > 0 && (
-                <>
-                  <dt>実験技術</dt>
-                  <dd>{log.data['実験技術'].map((e) => <span class="tag">{e}</span>)}</dd>
-                </>
-              )}
             </dl>
             <Impressions log={log} />
           </div>

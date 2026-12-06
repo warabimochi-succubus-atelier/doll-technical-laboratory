@@ -50,7 +50,6 @@ const recentLogs = (await getLogs()).slice(0, 3);
             })()}
             <time>{formatDate(log.data.date)}</time>
             <span class="log-title">{log.data.title}</span>
-            <span class="log-techs">{log.data['実験技術'].join('・')}</span>
           </a>
         </li>
       ))}
