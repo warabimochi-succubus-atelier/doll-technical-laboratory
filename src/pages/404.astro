@@ -5,15 +5,18 @@ import { url } from '../lib/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="ページが見つかりません" description="お探しのページは見つかりませんでした。">
-  <section class="card">
-    <h1>ページが見つかりません</h1>
-    <p class="lead">ぐぬぬ……このページは見つかりませんでした。</p>
-    <p>
-      URL が間違っているか、ページの場所が変わったのかもしれません。
-    </p>
-    <ul>
-      <li><a href={url('/')}>トップ</a></li>
-      <li><a href={url('/logs/')}>制作ログ</a></li>
-    </ul>
+  <section class="card with-mascot">
+    <img class="mascot" src={url('/images/mascot-gunu.webp')} alt="" width="180" height="180" decoding="async" />
+    <div class="with-mascot-body">
+      <h1>ページが見つかりません</h1>
+      <p class="lead">ぐぬぬ……このページは見つかりませんでした。</p>
+      <p>
+        URL が間違っているか、ページの場所が変わったのかもしれません。
+      </p>
+      <ul>
+        <li><a href={url('/')}>トップ</a></li>
+        <li><a href={url('/logs/')}>制作ログ</a></li>
+      </ul>
+    </div>
   </section>
 </BaseLayout>
