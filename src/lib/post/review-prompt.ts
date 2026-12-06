@@ -1,73 +1,79 @@
-// 投稿前に AI（Claude など）へ写真と一緒に貼り付けて、メイクを評価してもらうためのプロンプト
-// 投稿画面の「評価用にコピー」ボタンでクリップボードに入る。
-// ふだんはアイを評価から外す（市販のアイのため）。「アイも自作」にしたときだけ、アイも評価してもらう
-export const reviewPrompt = (selfMadeEye: boolean) => `${selfMadeEye ? 'このドールメイクとアイを評価してください。' : 'このドールメイクを評価してください。'}
+// 投稿前に AI（Claude など）へ写真と一緒に貼り付けて、改善提案を出してもらうためのプロンプト。
+// 投稿画面の「改善提案用にコピー」ボタンで、本人が書いた 試したこと・どやぁ・ぐぬぬ を入れてクリップボードに入る。
+// どやぁ／ぐぬぬ は本人の記録として残し、AI には次の一手（改善提案）だけを頼む。
+// ふだんはアイを評価から外す（市販のアイのため）。「アイも自作」にしたときだけ、アイも見てもらう
 
-以下の項目を簡潔な箇条書きで回答してください。文章は25文字程度に収め、いやらしさが無いようにしてください。${
-  selfMadeEye
-    ? 'アイも自作なので、メイクとあわせてアイ（虹彩の表現、メイクとの組み合わせ）も評価してください。'
-    : 'アイとの組み合わせは評価しないでください。'
-}良い点と気になった点の数に差をつけてください。厳しめでお願いします。
+export interface ReviewRecord {
+  tried: string[]; // 試したこと（狙い）
+  doya: string[];
+  gunu: string[];
+  selfMadeEye: boolean;
+}
 
-・良い点
-・気になった点
-・改善提案
+const section = (label: string, items: string[]) =>
+  `【${label}】\n${items.length ? items.map((i) => `・${i}`).join('\n') : '（なし）'}`;
 
-技術面（左右バランス、線の精度、色使い、完成度）と、
-キャラクター性（雰囲気、表情、世界観、魅力）の両方を評価してください。
+export const reviewPrompt = (r: ReviewRecord) => `このドールメイク${r.selfMadeEye ? 'とアイ' : ''}の写真と、制作した本人の記録です。
+記録を踏まえて、次の制作に向けた改善提案をしてください。
 
-評価は否定的になりすぎず、改善の余地がある点は客観的かつ建設的に指摘してください。
-「良い点」と「気になった点」はそれぞれ3～5項目程度にまとめてください。`;
+${section('試したこと（狙い）', r.tried)}
+
+${section('どやぁ（うまくいったこと）', r.doya)}
+
+${section('ぐぬぬ（苦戦したこと）', r.gunu)}
+
+以下のとおり回答してください。
+・「改善提案」の見出しの下に、簡潔な箇条書きで3～5項目
+・1項目は25文字程度に収め、いやらしさが無いようにする
+・ぐぬぬに書いたことを優先し、具体的な描き方や手順で提案する
+・狙いとして書いた表現は欠点として扱わず、狙いに近づける方向で提案する
+・本人が書いていない気になる点があれば、1～2項目まで加えてよい
+・${r.selfMadeEye ? 'アイも自作なので、アイ（虹彩の表現、メイクとの組み合わせ）についての提案も含める' : 'アイとの組み合わせは評価しない'}
+・技術面（左右バランス、線の精度、色使い、完成度）と、キャラクター性（雰囲気、表情、世界観、魅力）の両方から見る
+・否定的になりすぎず、客観的かつ建設的に。厳しめでお願いします`;
 
 // コピーのあとに開く AI のページ（iPhone で Claude アプリが入っていればアプリが開く）
 export const REVIEW_URL = 'https://claude.ai/new';
 
-export interface ParsedReview {
-  doya: string[]; // 良い点
-  gunu: string[]; // 気になった点
-  suggestions: string[]; // 改善提案
-}
-
-// 見出しの言葉と、振り分け先（AI によって言い方が少し変わるので、似た言い方も拾う）
-// 総合評価はやめたが、AI が勝手に付けたときに前の項目へ混ざらないよう、見出しとして読んで捨てる
-const HEADINGS: [RegExp, keyof ParsedReview | 'skip'][] = [
-  [/^(良い点|よい点|良かった点|いい点)/, 'doya'],
-  [/^(気になった点|気になる点|悪い点|課題)/, 'gunu'],
-  [/^(改善提案|改善案|改善点)/, 'suggestions'],
-  [/^(総合評価|総評|点数)/, 'skip'],
-];
+// 改善提案以外の見出し（AI が頼まれなくても書いてきたときに、改善提案へ混ざらないよう読んで捨てる）
+const OTHER_HEADINGS = /^(良い点|よい点|良かった点|いい点|気になった点|気になる点|悪い点|課題|総合評価|総評|点数|評価)/;
+const SUGGESTION_HEADING = /^(改善提案|改善案|改善点|次の一手)/;
+const BULLET = /^\s*(?:[-*+・•●◦▪]|\d+[.)．、])\s*/;
 
 /** 行頭の「・」「*」「-」「1.」や、Markdown の ** と # を外す */
-const clean = (line: string) =>
-  line
-    .replace(/\*\*|__/g, '')
-    .replace(/^\s*#+\s*/, '')
-    .replace(/^\s*(?:[-*+・•●◦▪]|\d+[.)．、])\s*/, '')
-    .trim();
+const clean = (line: string) => line.replace(/\*\*|__/g, '').replace(/^\s*#+\s*/, '').replace(BULLET, '').trim();
 
-/** AI の評価の答えを、どやぁ・ぐぬぬ・改善提案に振り分ける */
-export function parseReview(text: string): ParsedReview {
-  const out: ParsedReview = { doya: [], gunu: [], suggestions: [] };
-  let section: keyof ParsedReview | 'skip' | null = null;
-  for (const raw of text.split(/\r?\n/)) {
+/** 見出しの言葉のあとに中身が続いていなければ見出しの行（「良い点は…」で始まる文を見出しと間違えない） */
+const isHeading = (line: string, re: RegExp) => re.test(line) && !line.replace(re, '').replace(/^[\s:：]+/, '');
+
+/**
+ * AI の答えから改善提案を取り出す。
+ * 「改善提案」の見出しの下の行を拾う。見出しがない答えなら、箇条書きの行をすべて拾う。
+ */
+export function parseSuggestions(text: string): string[] {
+  const lines = text.split(/\r?\n/);
+  const out: string[] = [];
+  let inSection = false;
+  let sawHeading = false;
+  for (const raw of lines) {
     // 「---」などの区切り線で項目はおわり（そのあとの「ほかにも聞いてください」などを拾わない）
     if (/^\s*([-=_*])(\s*\1){2,}\s*$/.test(raw)) {
-      section = null;
+      inSection = false;
       continue;
     }
     const line = clean(raw);
     if (!line) continue;
-    const heading = HEADINGS.find(([re]) => re.test(line));
-    if (heading) {
-      const rest = line.replace(heading[0], '').replace(/^[\s:：]+/, '');
-      // 見出しだけの行を見出しとして扱う（「良い点は…」で始まる文を見出しと間違えない）。
-      // 総合評価は「総合評価：66点」のように中身が続いても見出しとみなす
-      if (!rest || heading[1] === 'skip') {
-        section = heading[1];
-        continue;
-      }
+    if (isHeading(line, SUGGESTION_HEADING)) {
+      inSection = sawHeading = true;
+      continue;
     }
-    if (section && section !== 'skip') out[section].push(line);
+    // 「総合評価：66点」のように中身が続く見出しもあるので、総合評価・点数は中身があっても見出しとみなす
+    if (isHeading(line, OTHER_HEADINGS) || /^(総合評価|点数)/.test(line)) {
+      inSection = false;
+      continue;
+    }
+    if (inSection) out.push(line);
   }
-  return out;
+  if (sawHeading) return out;
+  return lines.filter((l) => BULLET.test(l)).map(clean).filter(Boolean);
 }

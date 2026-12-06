@@ -13,7 +13,7 @@ import {
 } from './github';
 import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
-import { parseReview, reviewPrompt, REVIEW_URL } from './review-prompt';
+import { parseSuggestions, reviewPrompt, REVIEW_URL } from './review-prompt';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
 
 export const DEFAULT_REPO = 'warabimochi-succubus-atelier/doll-technical-laboratory';
@@ -58,6 +58,7 @@ export function initPostApp() {
   const title = $<HTMLInputElement>('title');
   const date = $<HTMLInputElement>('date');
   const fields = {
+    tried: $<HTMLTextAreaElement>('tried'),
     used: $<HTMLTextAreaElement>('used'),
     doya: $<HTMLTextAreaElement>('doya'),
     gunu: $<HTMLTextAreaElement>('gunu'),
@@ -261,12 +262,19 @@ export function initPostApp() {
     fillUsedNote.textContent = add.length ? `材料を${add.length}件入れました。` : '前回の材料はすべて入っています。';
   });
 
-  // ---- AIで評価（プロンプトをコピーして、Claude を開くリンクを出す） ----
+  // ---- AIに改善提案をもらう（本人の記録を入れたプロンプトをコピーして、Claude を開くリンクを出す） ----
   // コピーのあとに自動で開くと iPhone ではポップアップ扱いで止まることがあるので、開くのは利用者のタップに任せる
   const copyReviewNote = $('copy-review-note');
   $('copy-review').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(reviewPrompt($<HTMLInputElement>('review-eye').checked));
+      await navigator.clipboard.writeText(
+        reviewPrompt({
+          tried: splitLines(fields.tried.value),
+          doya: splitLines(fields.doya.value),
+          gunu: splitLines(fields.gunu.value),
+          selfMadeEye: $<HTMLInputElement>('review-eye').checked,
+        }),
+      );
       copyReviewNote.textContent = 'コピーしました。';
       const link = document.createElement('a');
       link.href = REVIEW_URL;
@@ -279,7 +287,7 @@ export function initPostApp() {
     }
   });
 
-  // ---- AIの答えを貼り付けて、どやぁ・ぐぬぬ・改善提案に振り分ける ----
+  // ---- AIの答えを貼り付けて、改善提案だけを取り出す ----
   const reviewPaste = $<HTMLTextAreaElement>('review-paste');
   const applyReviewBtn = $<HTMLButtonElement>('apply-review');
   const applyReviewNote = $('apply-review-note');
@@ -293,35 +301,23 @@ export function initPostApp() {
     }),
   );
   applyReviewBtn.addEventListener('click', () => {
-    const r = parseReview(reviewPaste.value);
-    const found = r.doya.length + r.gunu.length + r.suggestions.length;
-    if (!found) {
-      applyReviewNote.textContent = '「良い点」「気になった点」「改善提案」の見出しが見つかりませんでした。';
+    const found = parseSuggestions(reviewPaste.value);
+    if (!found.length) {
+      applyReviewNote.textContent = '改善提案が見つかりませんでした。「改善提案」の見出しか、箇条書きのある答えを貼り付けてください。';
       return;
     }
-    // 見つかった項目の欄だけを入れ替える。すでに書いてある欄があれば、上書きしてよいか聞く
-    const targets = [
-      [fields.doya, r.doya.join('\n')],
-      [fields.gunu, r.gunu.join('\n')],
-      [fields.suggestions, r.suggestions.join('\n')],
-    ].filter(([, v]) => v) as [HTMLTextAreaElement, string][];
-    if (targets.some(([el]) => el.value.trim()) && !confirm('すでに書いてある欄を、AIの答えで置き換えます。よろしいですか？')) return;
-    for (const [el, v] of targets) el.value = v;
+    if (fields.suggestions.value.trim() && !confirm('すでに書いてある改善提案を、AIの答えで置き換えます。よろしいですか？')) return;
+    fields.suggestions.value = found.join('\n');
     reviewPaste.value = '';
     updateApplyReview();
-    applyReviewNote.textContent = [
-      r.doya.length && `どやぁ${r.doya.length}件`,
-      r.gunu.length && `ぐぬぬ${r.gunu.length}件`,
-      r.suggestions.length && `改善提案${r.suggestions.length}件`,
-    ]
-      .filter(Boolean)
-      .join('・') + 'を入れました。内容を確かめてから投稿してください。';
+    applyReviewNote.textContent = `改善提案を${found.length}件入れました。内容を確かめてから投稿してください。`;
   });
 
   const fillForm = (log: LogInput) => {
     form.reset();
     title.value = log.title;
     date.value = log.date;
+    fields.tried.value = log.tried.join('\n');
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
@@ -332,6 +328,7 @@ export function initPostApp() {
   const readForm = () => ({
     date: date.value || nowInJapan().date,
     title: title.value.trim(),
+    tried: splitLines(fields.tried.value),
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),
@@ -364,7 +361,7 @@ export function initPostApp() {
       ? 'GitHub の設定がまだです。右上の ⚙ から設定してください。'
       : !input.title
         ? '件名を入力してください。'
-        : photos.length === 0 && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim() && !input.suggestions.length
+        : photos.length === 0 && !input.tried.length && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim() && !input.suggestions.length
           ? '写真・使用材料・研究成果・メモのどれかを入力してください。'
           : hasNewPhotos && !bgCheck.checked
             ? '写真の背景を確認して、チェックを入れてください。'

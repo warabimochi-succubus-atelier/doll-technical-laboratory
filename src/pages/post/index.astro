@@ -92,6 +92,11 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <input type="date" id="date" />
           </label>
 
+          <label class="post-field">
+            <span>試したこと <small>試した技法や、目指した雰囲気などの狙い・1行に1つ</small></span>
+            <textarea id="tried" rows="3"></textarea>
+          </label>
+
           <div class="post-field">
             <div class="post-field-head">
               <label for="used">使用材料 <small>道具も含む・1行に1つ</small></label>
@@ -99,23 +104,6 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             </div>
             <textarea id="used" rows="3"></textarea>
             <p class="post-note" id="fill-used-note" aria-live="polite">{lastUsed ? `前回：${lastUsed.date}「${lastUsed.title}」の材料を入れられます。` : 'まだ使用材料のあるログがありません。'}</p>
-          </div>
-          <div class="post-field">
-            <div class="post-field-head">
-              <span>AIで評価</span>
-              <button type="button" class="post-btn post-btn-small" id="copy-review">評価用にコピー</button>
-            </div>
-            <label class="post-check">
-              <input type="checkbox" id="review-eye" />
-              <span>アイも自作（アイも評価してもらう）</span>
-            </label>
-            <p class="post-note" id="copy-review-note" aria-live="polite">評価のプロンプトをコピーして Claude を開きます。写真と一緒に貼り付けて送ってください。</p>
-            <textarea id="review-paste" rows="4" aria-label="AIの答え" placeholder="AIの答えをここに貼り付け"></textarea>
-            <div class="post-field-head">
-              <span></span>
-              <button type="button" class="post-btn post-btn-small" id="apply-review" disabled>振り分ける</button>
-            </div>
-            <p class="post-note" id="apply-review-note" aria-live="polite">良い点はどやぁ、気になった点はぐぬぬ、改善提案は改善提案の欄に入ります。</p>
           </div>
           <label class="post-field">
             <span><span class="reaction">どやぁ</span> <small>成功・1行に1つ</small></span>
@@ -125,6 +113,23 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <span><span class="reaction">ぐぬぬ</span> <small>苦戦・1行に1つ</small></span>
             <textarea id="gunu" rows="5"></textarea>
           </label>
+          <div class="post-field">
+            <div class="post-field-head">
+              <span>AIに改善提案をもらう</span>
+              <button type="button" class="post-btn post-btn-small" id="copy-review">改善提案用にコピー</button>
+            </div>
+            <label class="post-check">
+              <input type="checkbox" id="review-eye" />
+              <span>アイも自作（アイも見てもらう）</span>
+            </label>
+            <p class="post-note" id="copy-review-note" aria-live="polite">試したこと・どやぁ・ぐぬぬを書いてから押すと、それを入れたプロンプトをコピーして Claude を開きます。写真と一緒に貼り付けて送ってください。</p>
+            <textarea id="review-paste" rows="4" aria-label="AIの答え" placeholder="AIの答えをここに貼り付け"></textarea>
+            <div class="post-field-head">
+              <span></span>
+              <button type="button" class="post-btn post-btn-small" id="apply-review" disabled>改善提案に入れる</button>
+            </div>
+            <p class="post-note" id="apply-review-note" aria-live="polite">答えの中の改善提案だけを、下の改善提案の欄に入れます。</p>
+          </div>
           <label class="post-field">
             <span>改善提案 <small>1行に1つ</small></span>
             <textarea id="suggestions" rows="5"></textarea>

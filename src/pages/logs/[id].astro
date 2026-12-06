@@ -24,6 +24,15 @@ const hasMemo = Boolean(entry.body?.trim());
 
     <LogPhotos log={entry} />
 
+    {entry.data['試したこと'].length > 0 && (
+      <>
+        <h2>試したこと</h2>
+        <ul class="used-list">
+          {entry.data['試したこと'].map((t) => <li>{t}</li>)}
+        </ul>
+      </>
+    )}
+
     {entry.data['使用材料'].length > 0 && (
       <>
         <h2>使用材料</h2>
