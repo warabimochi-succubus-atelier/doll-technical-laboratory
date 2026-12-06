@@ -21,14 +21,12 @@ interface Options {
   fields: Field[];
   needSettings: () => Settings;
   describeError: (e: unknown) => string;
-  /** 技術リストやカテゴリが変わったとき（投稿画面の技法ボタンを作り直す） */
-  onChanged: (list: Technique[], fields: Field[]) => void;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) =>
   Object.assign(document.createElement(tag), props);
 
-export function initTechniqueView({ fields: initialFields, needSettings, describeError, onChanged }: Options) {
+export function initTechniqueView({ fields: initialFields, needSettings, describeError }: Options) {
   const listEl = $('tech-list');
   const errorEl = $('tech-error');
   const statusEl = $('tech-status');
@@ -98,7 +96,6 @@ export function initTechniqueView({ fields: initialFields, needSettings, describ
   const reload = async () => {
     const { repo, token } = needSettings();
     [fields, all] = await Promise.all([loadFields(repo, token), loadTechniques(repo, token)]);
-    onChanged(sortTechniques(all, categories()), fields);
   };
 
   // ---- 表示 ----
@@ -249,13 +246,9 @@ export function initTechniqueView({ fields: initialFields, needSettings, describ
       async () => {
         const { repo, token } = needSettings();
         statusEl.textContent = '保存しています…';
-        const rewritten = await saveTechnique(repo, token, all!, original, input);
+        await saveTechnique(repo, token, all!, original, input);
         await reload();
-        return (
-          `✅ 「${input.name}」を${original ? '更新' : '追加'}しました。` +
-          (rewritten ? `制作ログ${rewritten}件の技法名も書き換えました。` : '') +
-          '数分でサイトに反映されます。'
-        );
+        return `✅ 「${input.name}」を${original ? '更新' : '追加'}しました。数分でサイトに反映されます。`;
       },
       dialogError,
     );

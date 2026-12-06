@@ -15,6 +15,7 @@ import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
 import { initTechniqueView } from './techview';
+import type { Experiment } from '../../data/experiments';
 import type { Field } from './categories';
 
 export const DEFAULT_REPO = 'warabimochi-succubus-atelier/doll-technical-laboratory';
@@ -77,9 +78,8 @@ export function initPostApp() {
   const pastView = $('past-view');
   const tabTech = $<HTMLButtonElement>('tab-tech');
   const techView = $('tech-view');
-  // 研究分野とカテゴリ（最初はビルド時に埋め込んだもの。技術リストタブで GitHub から読み直すと差し替わる）
-  let researchFields: Field[] = JSON.parse(document.body.dataset.fields ?? '[]');
-  let categories = researchFields.flatMap((f) => f.categories);
+  // 研究分野とカテゴリ（ビルド時に埋め込んだもの。技術リストタブで GitHub から読み直すまでの仮）
+  const researchFields: Field[] = JSON.parse(document.body.dataset.fields ?? '[]');
   const pastList = $<HTMLUListElement>('past-list');
   const pastMore = $<HTMLButtonElement>('past-more');
   const pastError = $('past-error');
@@ -251,50 +251,14 @@ export function initPostApp() {
     showError(formError, '');
   };
 
-  // ---- 技法ボタン（技術リストを編集したら作り直す） ----
-  const chipsBox = $('technique-chips');
-  const chip = (id: string, name: string, checked: boolean) => {
-    const label = Object.assign(document.createElement('label'), { className: 'post-chip' });
-    const input = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'technique', value: id, checked });
-    label.append(input, Object.assign(document.createElement('span'), { textContent: name }));
-    return label;
-  };
-  const renderChips = (list: { id: string; name: string; category: string }[], extraChecked: string[] = []) => {
-    const checked = new Set([
-      ...[...chipsBox.querySelectorAll<HTMLInputElement>('input[name="technique"]:checked')].map((c) => c.value),
-      ...extraChecked,
-    ]);
-    const groups = categories
-      .map((c) => ({ category: c, items: list.filter((t) => t.category === c) }))
-      .filter((g) => g.items.length);
-    // 技術リストにない技法がログに入っているとき（削除・改名の直後など）も外れないように残す
-    const known = new Set(list.map((t) => t.id));
-    const orphans = [...checked].filter((id) => !known.has(id));
-    if (orphans.length) groups.push({ category: 'リストにない技法', items: orphans.map((id) => ({ id, name: id, category: '' })) });
-    chipsBox.replaceChildren(
-      Object.assign(document.createElement('legend'), { textContent: '実験技術' }),
-      ...groups.map((g) => {
-        const div = Object.assign(document.createElement('div'), { className: 'post-tech-group' });
-        const chips = Object.assign(document.createElement('div'), { className: 'post-chips' });
-        chips.append(...g.items.map((t) => chip(t.id, t.name, checked.has(t.id))));
-        div.append(Object.assign(document.createElement('p'), { className: 'post-tech-category', textContent: g.category }), chips);
-        return div;
-      }),
-    );
-  };
-  // 最初はビルド時に埋め込んだ一覧を使う
-  let currentTechniques = [...chipsBox.querySelectorAll<HTMLInputElement>('input[name="technique"]')].map((c) => ({
-    id: c.value,
-    name: c.nextElementSibling?.textContent ?? c.value,
-    category: c.closest('.post-tech-group')?.querySelector('.post-tech-category')?.textContent ?? '',
-  }));
+  // ---- 実験技術（メイク・アイ・造形） ----
+  const experimentBoxes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="experiment"]')];
 
   const fillForm = (log: LogInput) => {
     form.reset();
     title.value = log.title;
     date.value = log.date;
-    chipsBox.querySelectorAll<HTMLInputElement>('input[name="technique"]').forEach((c) => (c.checked = false));
-    renderChips(currentTechniques, log.techniques);
+    experimentBoxes().forEach((c) => (c.checked = log.experiments.includes(c.value as Experiment)));
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
@@ -304,7 +268,9 @@ export function initPostApp() {
   const readForm = () => ({
     date: date.value || nowInJapan().date,
     title: title.value.trim(),
-    techniques: [...form.querySelectorAll<HTMLInputElement>('input[name="technique"]:checked')].map((c) => c.value),
+    experiments: experimentBoxes()
+      .filter((c) => c.checked)
+      .map((c) => c.value as Experiment),
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),
@@ -316,12 +282,6 @@ export function initPostApp() {
     fields: researchFields,
     needSettings,
     describeError,
-    onChanged: (list, fields) => {
-      researchFields = fields;
-      categories = fields.flatMap((f) => f.categories);
-      currentTechniques = list;
-      renderChips(list);
-    },
   });
   const showView = (view: 'new' | 'past' | 'tech') => {
     tabNew.setAttribute('aria-pressed', String(view === 'new'));

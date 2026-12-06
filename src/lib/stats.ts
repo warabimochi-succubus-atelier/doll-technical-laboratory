@@ -12,17 +12,6 @@ export async function getLogs(): Promise<Log[]> {
   return logs.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id));
 }
 
-/** 技法ID → 試した回数 */
-export async function getTryCounts(): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
-  for (const log of await getCollection('logs')) {
-    for (const t of log.data.techniques) {
-      counts.set(t.id, (counts.get(t.id) ?? 0) + 1);
-    }
-  }
-  return counts;
-}
-
 /** どやぁ / ぐぬぬ ごとの感想の延べ数 */
 export async function getReactionCounts() {
   const logs = await getCollection('logs');
@@ -32,21 +21,12 @@ export async function getReactionCounts() {
   }));
 }
 
-/** 技法ID → 技法名（制作ログの技法は ID で入っているので、表示するときはこれで名前にする） */
-export async function getTechniqueNames(): Promise<Map<string, string>> {
-  return new Map((await getCollection('techniques')).map((t) => [t.id, t.data.name]));
-}
-
-/** カテゴリ別に並べた技法一覧（試した回数つき） */
+/** カテゴリ別に並べた技法一覧 */
 export async function getTechniquesByCategory() {
   const techniques = await getCollection('techniques');
-  const counts = await getTryCounts();
   return categories.map((category) => ({
     category,
-    items: techniques
-      .filter((t) => t.data.category === category)
-      .sort((a, b) => a.data.order - b.data.order)
-      .map((t) => ({ entry: t, count: counts.get(t.id) ?? 0 })),
+    items: techniques.filter((t) => t.data.category === category).sort((a, b) => a.data.order - b.data.order),
   }));
 }
 

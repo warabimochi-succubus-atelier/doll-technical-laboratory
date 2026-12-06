@@ -2,6 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { existsSync } from 'node:fs';
 import { categories } from './data/categories';
+import { experiments } from './data/experiments';
 
 // 試したい技法（ファイル名がそのまま技法IDになる 例: 細い線.md）
 // Astro は標準ではファイル名を URL 向けに変形する（「・」や空白を消す、英大文字を小文字にする）。
@@ -42,17 +43,12 @@ const logs = defineCollection({
     photoCaptions: z.preprocess((v) => v ?? [], z.array(z.preprocess((s) => s ?? '', z.string()))),
     // 代表写真（トップページと制作ログ一覧のサムネイル）。photos のどれかのファイル名。省略すると1枚目
     cover: z.string().optional(),
-    // techniques/ のファイル名（拡張子なし）。技術リストにない名前があればビルドを止める
-    // （Astro の reference() はエラーを表示するだけでビルドが通ってしまい、切れたリンクが公開されるため）
+    // 実験技術（src/data/experiments.ts のどれか。省略・空欄可）。技術リストの技法ではなく大まかな分野を選ぶ
+    '実験技術': z.preprocess((v) => v ?? [], z.array(z.enum(experiments))),
+    // 以前は技術リストの技法を techniques: に書いていた。残っていると黙って表示から消えるので、ビルドを止めて知らせる
     techniques: z.preprocess(
       (v) => v ?? [],
-      z
-        .array(
-          z.string().refine((id) => existsSync(`src/content/techniques/${id}.md`), {
-            message: '技術リスト（src/content/techniques/）にこの技法がありません',
-          }),
-        )
-        .transform((ids) => ids.map((id) => ({ collection: 'techniques' as const, id }))),
+      z.array(z.string()).max(0, { message: 'techniques はなくなりました。「実験技術」にメイク・アイ・造形のどれかを書いてください' }),
     ),
     // 使用材料（道具も含む。1行に1つ。省略・空欄可）
     '使用材料': impressionList,

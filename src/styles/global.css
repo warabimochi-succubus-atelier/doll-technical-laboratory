@@ -122,22 +122,6 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 
 .concept-emblem { display: block; width: 200px; height: auto; margin: 0 auto 1rem; }
 
-.suggest { display: flex; align-items: center; justify-content: center; gap: 1.5rem; text-align: center; }
-.suggest-mascot { width: 180px; height: auto; flex-shrink: 0; }
-.suggest-body { flex: 1; }
-@media (max-width: 520px) {
-  .suggest { flex-direction: column; gap: .5rem; }
-  .suggest-mascot { width: 140px; }
-}
-.suggest-pick { font-size: 1.4rem; font-family: var(--font-title); margin: 0 0 1rem; }
-.suggest button {
-  font: inherit; cursor: pointer;
-  padding: .4rem 1.2rem;
-  border: 1px solid var(--accent); border-radius: 999px;
-  background: transparent; color: var(--accent);
-}
-.suggest button:hover { background: var(--accent-soft); }
-
 /* ログ一覧 */
 .log-list { list-style: none; padding: 0; margin: 0 0 1rem; }
 .log-list li a { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding: .5rem 0; border-bottom: 1px dashed var(--border); color: var(--text); }
@@ -219,9 +203,6 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 .tech-list li { flex: 1 0 auto; min-width: 9em; max-width: 100%; }
 .tech-list a { display: flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text); white-space: nowrap; }
 .tech-list .name { overflow: hidden; text-overflow: ellipsis; } /* 画面より長い名前だけは末尾を「…」に */
-.tech-list .tried a { background: var(--accent-soft); border-color: var(--accent); }
-.tech-list .check { color: var(--accent); }
-.tech-list .count { margin-left: auto; font-size: .75rem; color: var(--muted); }
 
 /* 次の見出しとの間を、技法タグの段落のあとと同じだけ空ける */
 .used-list { margin: 0 0 1rem; padding-left: 1.25rem; }
@@ -288,8 +269,7 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 }
 .post-field input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .post-field input:focus, .post-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
-.post-tech-group { margin-top: .4rem; }
-.post-tech-category { margin: 0 0 .25rem; font-size: .85rem; color: var(--muted); }
+.post-field > .post-chips { margin-top: .4rem; }
 .post-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .post-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .post-chip span { display: inline-block; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; cursor: pointer; }

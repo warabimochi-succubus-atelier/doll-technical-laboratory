@@ -1,19 +1,11 @@
 // 技術リスト（src/content/techniques/<技法名>.md）の読み書き。
-// ファイル名がそのまま技法 ID で、制作ログはこの ID で技法を指している。
-// そのため、名前を変えるときはファイル名ごと変え、使っているログもまとめて書き換える。
+// ファイル名がそのまま技法 ID なので、名前を変えるときはファイル名ごと変える。
+// 制作ログは技法ではなく「実験技術」（メイク・アイ・造形）を指すので、技法を変えてもログには影響しない。
 import { commitFiles, getTextFile, listDir, type NewFile } from './github';
 import { textToBase64 } from './image';
-import {
-  buildLogMarkdown,
-  buildTechniqueMarkdown,
-  parseLogMarkdown,
-  parseTechniqueMarkdown,
-  techniqueNameProblem,
-  type TechniqueInput,
-} from './markdown';
+import { buildTechniqueMarkdown, parseTechniqueMarkdown, techniqueNameProblem, type TechniqueInput } from './markdown';
 
 const DIR = 'src/content/techniques';
-const LOGS_DIR = 'src/content/logs';
 
 export interface Technique extends TechniqueInput {
   id: string; // ファイル名（拡張子なし）
@@ -54,26 +46,10 @@ export async function loadTechniques(repo: string, token: string): Promise<Techn
   );
 }
 
-/** その技法を使っている制作ログ */
-async function logsUsing(repo: string, token: string, id: string) {
-  const names = (await listDir(repo, token, LOGS_DIR)).filter((n) => n.endsWith('.md'));
-  const logs = await Promise.all(
-    names.map(async (name) => {
-      const file = `${LOGS_DIR}/${name}`;
-      return { name, log: await readParsed(file, () => getTextFile(repo, token, file), parseLogMarkdown) };
-    }),
-  );
-  return logs.filter((l) => l.log.techniques.includes(id));
-}
-
 const nextOrder = (all: Technique[], category: string, exceptId?: string) =>
   Math.max(0, ...all.filter((t) => t.category === category && t.id !== exceptId).map((t) => t.order)) + 1;
 
-/**
- * 技法を追加（original が null）または更新する。
- * 名前を変えたときは、ファイル名を変えて、その技法を使っている制作ログも書き換える。
- * 戻り値は書き換えたログの件数。
- */
+/** 技法を追加（original が null）または更新する。名前を変えたときはファイル名も変える */
 export async function saveTechnique(
   repo: string,
   token: string,
@@ -93,16 +69,7 @@ export async function saveTechnique(
   const order =
     original && original.category === input.category ? original.order : nextOrder(all, input.category, original?.id);
   const files: NewFile[] = [];
-  let rewritten = 0;
-
-  if (renamed) {
-    files.push({ path: path(original!.id), delete: true });
-    for (const { name: logName, log } of await logsUsing(repo, token, original!.id)) {
-      log.techniques = log.techniques.map((t) => (t === original!.id ? name : t));
-      files.push({ path: `${LOGS_DIR}/${logName}`, base64: await textToBase64(buildLogMarkdown(log)) });
-      rewritten++;
-    }
-  }
+  if (renamed) files.push({ path: path(original!.id), delete: true });
   files.push({
     path: path(name),
     base64: await textToBase64(buildTechniqueMarkdown({ name, category: input.category, order, memo: input.memo })),
@@ -114,18 +81,10 @@ export async function saveTechnique(
       ? `Rename technique: ${original.id} → ${name}`
       : `Edit technique: ${name}`;
   await commitFiles(repo, token, files, message);
-  return rewritten;
 }
 
-/** 技法を削除する。制作ログで使われているときは削除しない（サイトのビルドが止まるため） */
+/** 技法を削除する */
 export async function deleteTechnique(repo: string, token: string, t: Technique) {
-  const used = await logsUsing(repo, token, t.id);
-  if (used.length) {
-    const list = used.map((u) => u.name.replace(/\.md$/, '')).slice(0, 5).join('、');
-    throw new Error(
-      `「${t.name}」は制作ログ${used.length}件（${list}${used.length > 5 ? ' など' : ''}）で使われているため削除できません。先にそのログから外してください。`,
-    );
-  }
   await commitFiles(repo, token, [{ path: path(t.id), delete: true }], `Delete technique: ${t.name}`);
 }
 

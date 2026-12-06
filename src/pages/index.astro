@@ -2,15 +2,10 @@
 import { url } from '../lib/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StarMeter from '../components/StarMeter.astro';
-import { getReactionCounts, getLogs, getLogCover, getTechniqueNames, getTechniquesByCategory, formatDate } from '../lib/stats';
+import { getReactionCounts, getLogs, getLogCover, formatDate } from '../lib/stats';
 
 const reactionCounts = await getReactionCounts();
-const techniqueNames = await getTechniqueNames();
 const recentLogs = (await getLogs()).slice(0, 3);
-const untried = (await getTechniquesByCategory())
-  .flatMap((g) => g.items)
-  .filter((i) => i.count === 0)
-  .map((i) => ({ id: i.entry.id, name: i.entry.data.name, category: i.entry.data.category }));
 ---
 <BaseLayout>
   <section class="hero">
@@ -41,37 +36,6 @@ const untried = (await getTechniquesByCategory())
     </dl>
   </section>
 
-  {untried.length > 0 && (
-    <section class="card suggest">
-      <img class="suggest-mascot" src={url('/images/mascot.webp')} alt="" width="180" height="180" loading="lazy" />
-      <div class="suggest-body">
-        <h2>今日はこれを試してみる？</h2>
-        <p class="suggest-pick" id="suggest-pick">
-          <a href={url(`/techniques/${untried[0].id}/`)}>
-            <span class="tag">{untried[0].category}</span>{untried[0].name}
-          </a>
-        </p>
-        <button type="button" id="suggest-reroll">ほかの技法にする</button>
-      </div>
-      <script is:inline define:vars={{ untried, techniquesBase: url('/techniques/') }}>
-        const el = document.getElementById('suggest-pick');
-        // 技法名に < や & が入っていても崩れないよう、HTML の文字列ではなく要素で組み立てる
-        const pick = () => {
-          const t = untried[Math.floor(Math.random() * untried.length)];
-          const a = document.createElement('a');
-          a.href = `${techniquesBase}${encodeURIComponent(t.id)}/`;
-          const tag = document.createElement('span');
-          tag.className = 'tag';
-          tag.textContent = t.category;
-          a.append(tag, t.name);
-          el.replaceChildren(a);
-        };
-        pick();
-        document.getElementById('suggest-reroll').addEventListener('click', pick);
-      </script>
-    </section>
-  )}
-
   <section class="card">
     <h2>最近の制作ログ</h2>
     <ul class="log-list">
@@ -86,7 +50,7 @@ const untried = (await getTechniquesByCategory())
             })()}
             <time>{formatDate(log.data.date)}</time>
             <span class="log-title">{log.data.title}</span>
-            <span class="log-techs">{log.data.techniques.map((t) => techniqueNames.get(t.id) ?? t.id).join('・')}</span>
+            <span class="log-techs">{log.data['実験技術'].join('・')}</span>
           </a>
         </li>
       ))}

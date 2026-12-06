@@ -1,26 +1,16 @@
 ---
 // 投稿アプリ（PWA）。ナビゲーションには出さず、検索エンジンにも載せない。
 // 仕様は docs/posting-app-spec.md
-import { getCollection } from 'astro:content';
 import '../../styles/global.css';
-import { categories, fields } from '../../data/categories';
+import { fields } from '../../data/categories';
+import { experiments } from '../../data/experiments';
 import { getLogs } from '../../lib/stats';
 import { url } from '../../lib/url';
 
 const logs = await getLogs();
-const techniques = await getCollection('techniques');
 
-// これまでの件名（新しいログに出てきた順）と、カテゴリ別の技法
+// これまでの件名（新しいログに出てきた順）
 const titles = [...new Set(logs.map((l) => l.data.title))];
-const groups = categories
-  .map((category) => ({
-    category,
-    items: techniques
-      .filter((t) => t.data.category === category)
-      .sort((a, b) => a.data.order - b.data.order)
-      .map((t) => ({ id: t.id, name: t.data.name })),
-  }))
-  .filter((g) => g.items.length > 0);
 
 const siteUrl = new URL(url('/'), Astro.site).href;
 ---
@@ -109,21 +99,16 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <input type="date" id="date" />
           </label>
 
-          <fieldset class="post-field" id="technique-chips">
+          <fieldset class="post-field">
             <legend>実験技術</legend>
-            {groups.map((g) => (
-              <div class="post-tech-group">
-                <p class="post-tech-category">{g.category}</p>
-                <div class="post-chips">
-                  {g.items.map((t) => (
-                    <label class="post-chip">
-                      <input type="checkbox" name="technique" value={t.id} />
-                      <span>{t.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
+            <div class="post-chips">
+              {experiments.map((e) => (
+                <label class="post-chip">
+                  <input type="checkbox" name="experiment" value={e} />
+                  <span>{e}</span>
+                </label>
+              ))}
+            </div>
           </fieldset>
 
           <label class="post-field">
@@ -205,7 +190,7 @@ const siteUrl = new URL(url('/'), Astro.site).href;
           <span>メモ <small>任意・技法のページに表示</small></span>
           <textarea id="tech-memo" rows="4"></textarea>
         </label>
-        <p class="post-note" id="tech-rename-note" hidden>名前を変えると、この技法を使っている制作ログも書き換わり、技法のページの URL も変わります。</p>
+        <p class="post-note" id="tech-rename-note" hidden>名前を変えると、技法のページの URL も変わります。</p>
         <p class="post-error" id="tech-dialog-error" role="alert" hidden></p>
         <div class="post-settings-actions">
           <button type="button" class="post-link-btn post-danger-link" id="tech-delete">この技法を削除</button>
