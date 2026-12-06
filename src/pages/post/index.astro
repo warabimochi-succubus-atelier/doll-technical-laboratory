@@ -115,6 +115,13 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <textarea id="used" rows="3"></textarea>
             <p class="post-note" id="fill-used-note" aria-live="polite">実験技術を選ぶと、同じ実験技術の前回のログから材料を入れられます。</p>
           </div>
+          <div class="post-field">
+            <div class="post-field-head">
+              <span>AIで評価</span>
+              <button type="button" class="post-btn post-btn-small" id="copy-review">評価用にコピー</button>
+            </div>
+            <p class="post-note" id="copy-review-note" aria-live="polite">評価のプロンプトをコピーして Claude を開きます。写真と一緒に貼り付けて送ってください。</p>
+          </div>
           <label class="post-field">
             <span><span class="reaction">どやぁ</span> <small>成功・1行に1つ</small></span>
             <textarea id="doya" rows="5"></textarea>

@@ -13,6 +13,7 @@ import {
 } from './github';
 import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
+import { REVIEW_PROMPT, REVIEW_URL } from './review-prompt';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
 import type { Experiment } from '../../data/experiments';
 
@@ -283,6 +284,24 @@ export function initPostApp() {
       .filter((u) => !have.has(u) && have.add(u));
     if (add.length) fields.used.value = [...current, ...add].join('\n');
     fillUsedNote.textContent = add.length ? `材料を${add.length}件入れました。` : '前回の材料はすべて入っています。';
+  });
+
+  // ---- AIで評価（プロンプトをコピーして、Claude を開くリンクを出す） ----
+  // コピーのあとに自動で開くと iPhone ではポップアップ扱いで止まることがあるので、開くのは利用者のタップに任せる
+  const copyReviewNote = $('copy-review-note');
+  $('copy-review').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(REVIEW_PROMPT);
+      copyReviewNote.textContent = 'コピーしました。';
+      const link = document.createElement('a');
+      link.href = REVIEW_URL;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Claude を開く';
+      copyReviewNote.append(link, '（写真と一緒に貼り付けて送ってください）');
+    } catch {
+      copyReviewNote.textContent = 'コピーできませんでした。もう一度押してください。';
+    }
   });
 
   const fillForm = (log: LogInput) => {
