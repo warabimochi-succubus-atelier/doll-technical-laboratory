@@ -1,18 +1,15 @@
 ---
 import { url } from '../lib/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
 import { reactions } from '../data/reactions';
-import { fields } from '../data/categories';
 // 文言は docs/concept.md と docs/policy.md（運用方針の原文）を短くまとめたもの
 
-// 研究分野とカテゴリは src/data/categories.ts から作る。技法がまだ1つもない研究分野は「今後扱う予定」と表示する
-const techniques = await getCollection('techniques');
-const fieldList = fields.map((f) => ({
-  name: f.name,
-  items: f.categories,
-  planned: !techniques.some((t) => (f.categories as readonly string[]).includes(t.data.category)),
-}));
+// 研究分野は制作ログの実験技術（src/data/experiments.ts）と同じ3つ。中身は作業の工程で分けている
+const fieldList = [
+  { name: 'メイク研究', items: ['下書き', '表現手法', '仕上げ', '修正・やり直し'] },
+  { name: 'アイ研究', items: ['虹彩表現', 'レジンの扱い', '磨き・仕上げ'] },
+  { name: '造形研究', items: ['削り・盛り', '口内パーツ'] },
+];
 ---
 <BaseLayout title="この研究室について">
   <section class="about-visual">
@@ -49,11 +46,11 @@ const fieldList = fields.map((f) => ({
     <h2>研究の進め方</h2>
     <p>
       制作のたびに<strong>「今日はどの技法を試してみるか」</strong>を意識して取り組み、<a href={url('/logs/')}>制作ログ</a>に残します。
-      制作ログには、メイク・アイ・造形のどれを実験したかを付けます。試したい技法は<a href={url('/techniques/')}>技術リスト</a>にまとめています。
+      制作ログには、メイク・アイ・造形のどれを実験したかを付けます。
       研究成果は どやぁ／ぐぬぬ に分けて書き、トップページの★として積み上がります。
     </p>
     <p>
-      更新頻度は決めていません。まとめておきたいことが出てきたら、技法のメモに残します。
+      更新頻度は決めていません。まとめておきたいことが出てきたら、制作ログのメモに残します。
     </p>
   </section>
 
@@ -62,10 +59,7 @@ const fieldList = fields.map((f) => ({
     <div class="field-grid">
       {fieldList.map((f) => (
         <div class="field">
-          <h3>
-            {f.name}
-            {f.planned && <span class="tag">今後扱う予定</span>}
-          </h3>
+          <h3>{f.name}</h3>
           <ul>
             {f.items.map((i) => <li>{i}</li>)}
           </ul>

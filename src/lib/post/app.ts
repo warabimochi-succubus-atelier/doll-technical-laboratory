@@ -14,9 +14,7 @@ import {
 import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
-import { initTechniqueView } from './techview';
 import type { Experiment } from '../../data/experiments';
-import type { Field } from './categories';
 
 export const DEFAULT_REPO = 'warabimochi-succubus-atelier/doll-technical-laboratory';
 const MAX_PHOTOS = 5;
@@ -76,10 +74,6 @@ export function initPostApp() {
   const tabNew = $<HTMLButtonElement>('tab-new');
   const tabPast = $<HTMLButtonElement>('tab-past');
   const pastView = $('past-view');
-  const tabTech = $<HTMLButtonElement>('tab-tech');
-  const techView = $('tech-view');
-  // 研究分野とカテゴリ（ビルド時に埋め込んだもの。技術リストタブで GitHub から読み直すまでの仮）
-  const researchFields: Field[] = JSON.parse(document.body.dataset.fields ?? '[]');
   const pastList = $<HTMLUListElement>('past-list');
   const pastMore = $<HTMLButtonElement>('past-more');
   const pastError = $('past-error');
@@ -278,24 +272,15 @@ export function initPostApp() {
   });
 
   // ---- 画面の切り替え ----
-  const showTechniques = initTechniqueView({
-    fields: researchFields,
-    needSettings,
-    describeError,
-  });
-  const showView = (view: 'new' | 'past' | 'tech') => {
+  const showView = (view: 'new' | 'past') => {
     tabNew.setAttribute('aria-pressed', String(view === 'new'));
     tabPast.setAttribute('aria-pressed', String(view === 'past'));
-    tabTech.setAttribute('aria-pressed', String(view === 'tech'));
     form.hidden = view !== 'new';
     pastView.hidden = view !== 'past';
-    techView.hidden = view !== 'tech';
     if (view === 'past') loadPast();
-    if (view === 'tech') showTechniques();
   };
   tabNew.addEventListener('click', () => showView('new'));
   tabPast.addEventListener('click', () => showView('past'));
-  tabTech.addEventListener('click', () => showView('tech'));
 
   // ---- 投稿・更新 ----
   form.addEventListener('submit', async (e) => {

@@ -193,18 +193,7 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 .reaction { font-family: var(--font-title); font-weight: 500; }
 .reaction-note { margin-left: .4rem; font-size: .75rem; color: var(--muted); }
 
-/* 技術リスト */
-.tech-category + .tech-category { margin-top: 1.1rem; }
-.tech-category h3 { font-size: 1rem; margin: 0 0 .5rem; }
-.tech-category .muted { margin: 0; font-size: .9rem; }
-/* 技法名は改行しない。ボタンは名前の長さに合わせた幅で並べ、入りきらなければ次の行へ回す
-   （決まった幅の列にすると、フォントの幅がブラウザごとに違うため名前が2行になることがある） */
-.tech-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.tech-list li { flex: 1 0 auto; min-width: 9em; max-width: 100%; }
-.tech-list a { display: flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text); white-space: nowrap; }
-.tech-list .name { overflow: hidden; text-overflow: ellipsis; } /* 画面より長い名前だけは末尾を「…」に */
-
-/* 次の見出しとの間を、技法タグの段落のあとと同じだけ空ける */
+/* 次の見出しとの間を、実験技術のタグの段落のあとと同じだけ空ける */
 .used-list { margin: 0 0 1rem; padding-left: 1.25rem; }
 
 .prose:empty { display: none; }
@@ -290,7 +279,7 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 .post-btn { font: inherit; padding: .45rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
 .post-btn-primary { background: var(--accent); color: #fff; }
 .post-btn:disabled { opacity: .6; }
-.post-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding: .25rem; margin: 0 0 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.post-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .25rem; padding: .25rem; margin: 0 0 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
 .post-tab { font: inherit; padding: .5rem; border: 0; border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; }
 .post-tab[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 700; }
 /* minmax(0, 1fr)：長い1行の要約で行が画面より広がらないように */
@@ -318,20 +307,3 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 }
 
 .post-tab { white-space: nowrap; font-size: .95rem; }
-.post-tech-section { margin-bottom: 1rem; }
-.post-field-heading { font-size: 1.1rem; margin: 1.25rem 0 .5rem; padding-bottom: .25rem; border-bottom: 1px solid var(--border); }
-.post-field-heading:first-child { margin-top: 0; }
-.post-tech-section h3 { font-size: .95rem; margin: 0 0 .4rem; }
-.post-tech-section .post-past-list:empty::after { content: 'まだ技法がありません'; font-size: .85rem; color: var(--muted); }
-.post-tech-section .post-past-item { padding: .5rem .75rem; }
-.post-tech-name { font-weight: 700; }
-.post-tech-memo { font-size: .8rem; color: var(--muted); }
-.post-icon-mini { font: inherit; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text); cursor: pointer; }
-.post-icon-mini:disabled { opacity: .35; cursor: default; }
-.post-field select { font: inherit; font-size: 16px; width: 100%; padding: .5rem .65rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
-.post-danger-link { color: #b3261e; }
-.post-mode-btn { display: block; margin: 0 0 1rem auto; }
-.post-cat-field { padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-.post-cat-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .5rem; }
-.post-cat-head .post-field-heading { flex: 1 1 8em; margin: 0; border: 0; padding: 0; }
-.post-cat-add { margin-top: .5rem; font-size: .9rem; }

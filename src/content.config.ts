@@ -1,24 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { existsSync } from 'node:fs';
-import { categories } from './data/categories';
 import { experiments } from './data/experiments';
-
-// 試したい技法（ファイル名がそのまま技法IDになる 例: 細い線.md）
-// Astro は標準ではファイル名を URL 向けに変形する（「・」や空白を消す、英大文字を小文字にする）。
-// 投稿アプリと制作ログはファイル名で技法を指すので、変形せずにファイル名をそのまま ID にする
-const techniques = defineCollection({
-  loader: glob({
-    pattern: '**/*.md',
-    base: './src/content/techniques',
-    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
-  }),
-  schema: z.object({
-    name: z.string(),
-    category: z.enum(categories),
-    order: z.number().default(0),
-  }),
-});
 
 // 見出しだけ書いて中身が空（YAML の null）でも空リストとして扱う
 const impressionList = z.preprocess((v) => v ?? [], z.array(z.string()));
@@ -43,9 +26,9 @@ const logs = defineCollection({
     photoCaptions: z.preprocess((v) => v ?? [], z.array(z.preprocess((s) => s ?? '', z.string()))),
     // 代表写真（トップページと制作ログ一覧のサムネイル）。photos のどれかのファイル名。省略すると1枚目
     cover: z.string().optional(),
-    // 実験技術（src/data/experiments.ts のどれか。省略・空欄可）。技術リストの技法ではなく大まかな分野を選ぶ
+    // 実験技術（src/data/experiments.ts のどれか。省略・空欄可）
     '実験技術': z.preprocess((v) => v ?? [], z.array(z.enum(experiments))),
-    // 以前は技術リストの技法を techniques: に書いていた。残っていると黙って表示から消えるので、ビルドを止めて知らせる
+    // 以前は技法を techniques: に書いていた。残っていると黙って表示から消えるので、ビルドを止めて知らせる
     techniques: z.preprocess(
       (v) => v ?? [],
       z.array(z.string()).max(0, { message: 'techniques はなくなりました。「実験技術」にメイク・アイ・造形のどれかを書いてください' }),
@@ -66,4 +49,4 @@ const logs = defineCollection({
   }),
 });
 
-export const collections = { techniques, logs };
+export const collections = { logs };

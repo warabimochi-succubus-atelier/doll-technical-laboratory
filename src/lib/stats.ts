@@ -1,9 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { categories } from '../data/categories';
 import { reactions } from '../data/reactions';
 import { url } from './url';
 
-export type Technique = CollectionEntry<'techniques'>;
 export type Log = CollectionEntry<'logs'>;
 
 /** 新しい順の制作ログ。同じ日付どうしはファイル名（日付-時刻）の新しい順 */
@@ -18,15 +16,6 @@ export async function getReactionCounts() {
   return reactions.map((r) => ({
     ...r,
     count: logs.reduce((sum, log) => sum + log.data[r.key].length, 0),
-  }));
-}
-
-/** カテゴリ別に並べた技法一覧 */
-export async function getTechniquesByCategory() {
-  const techniques = await getCollection('techniques');
-  return categories.map((category) => ({
-    category,
-    items: techniques.filter((t) => t.data.category === category).sort((a, b) => a.data.order - b.data.order),
   }));
 }
 

@@ -144,47 +144,6 @@ export function parseLogMarkdown(text: string): LogInput {
   };
 }
 
-// ---- 技術リスト（src/content/techniques/<技法名>.md） ----
-
-export interface TechniqueInput {
-  name: string; // ファイル名（＝技法 ID）と同じ
-  category: string;
-  order: number;
-  memo: string;
-}
-
-// 手書きで作った技法ファイルに入っている、中身のないメモ欄
-const MEMO_PLACEHOLDER = '<!-- この技法についてのメモ・参考資料など -->';
-
-export function parseTechniqueMarkdown(text: string): TechniqueInput {
-  const { str, body } = parseFrontmatter(text);
-  const memo = body.trim();
-  return {
-    name: str('name'),
-    category: str('category'),
-    order: Number(str('order')) || 0,
-    memo: memo === MEMO_PLACEHOLDER ? '' : memo,
-  };
-}
-
-export function buildTechniqueMarkdown(t: TechniqueInput): string {
-  const head = ['---', `name: ${quote(t.name)}`, `category: ${quote(t.category)}`, `order: ${t.order}`, '---', ''];
-  const memo = t.memo.trim();
-  return [...head, ...(memo ? ['', memo, ''] : [])].join('\n');
-}
-
-/** 技法名として使えるか（ファイル名・URL になるため）。問題があれば理由を返す */
-export function techniqueNameProblem(name: string): string {
-  if (!name) return '技法名を入力してください。';
-  if (name.length > 40) return '技法名は40文字以内にしてください。';
-  if (/[\\/:*?"<>|#%]/.test(name) || name.startsWith('.')) return '技法名に \\ / : * ? " < > | # % は使えません（先頭の . も不可）。';
-  // Windows で扱えない名前（手元の Windows で git pull やビルドができなくなる）
-  if (/[\x00-\x1f]/.test(name)) return '技法名に制御文字は使えません。';
-  if (name.endsWith('.')) return '技法名の最後に . は使えません。';
-  if (/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i.test(name)) return `「${name}」は Windows で使えない名前なので、技法名にできません。`;
-  return '';
-}
-
 /** 複数行の入力を「1行＝1項目」に分ける（空行は捨てる） */
 export const splitLines = (text: string) =>
   text
