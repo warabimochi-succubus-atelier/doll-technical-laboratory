@@ -247,12 +247,50 @@ export function initPostApp() {
 
   // ---- 実験技術（メイク・アイ・造形） ----
   const experimentBoxes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="experiment"]')];
+  const checkedExperiments = () =>
+    experimentBoxes()
+      .filter((c) => c.checked)
+      .map((c) => c.value as Experiment);
+
+  // ---- 前回の材料を入れる（ビルド時に埋め込んだ、実験技術ごとの最新ログの使用材料） ----
+  const lastUsed: Partial<Record<Experiment, { title: string; date: string; used: string[] }>> = JSON.parse(
+    document.body.dataset.lastUsed ?? '{}',
+  );
+  const fillUsedBtn = $<HTMLButtonElement>('fill-used');
+  const fillUsedNote = $('fill-used-note');
+  const FILL_HINT = fillUsedNote.textContent ?? '';
+  const updateFillUsed = () => {
+    const picked = checkedExperiments();
+    const sources = picked.filter((e) => lastUsed[e]);
+    fillUsedBtn.disabled = sources.length === 0;
+    fillUsedNote.textContent = !picked.length
+      ? FILL_HINT
+      : sources.length
+        ? `前回：${sources.map((e) => `${e}は${lastUsed[e]!.date}「${lastUsed[e]!.title}」`).join('、')}`
+        : `${picked.join('・')}の前回のログに使用材料がありません。`;
+  };
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'experiment') updateFillUsed();
+  });
+  // reset イベントは値が戻る前に来るので、戻ったあとで表示を合わせる
+  form.addEventListener('reset', () => setTimeout(updateFillUsed));
+  // すでに書いてある材料は残し、まだない材料だけを下に足す
+  fillUsedBtn.addEventListener('click', () => {
+    const current = splitLines(fields.used.value);
+    const have = new Set(current);
+    const add = checkedExperiments()
+      .flatMap((e) => lastUsed[e]?.used ?? [])
+      .filter((u) => !have.has(u) && have.add(u));
+    if (add.length) fields.used.value = [...current, ...add].join('\n');
+    fillUsedNote.textContent = add.length ? `材料を${add.length}件入れました。` : '前回の材料はすべて入っています。';
+  });
 
   const fillForm = (log: LogInput) => {
     form.reset();
     title.value = log.title;
     date.value = log.date;
     experimentBoxes().forEach((c) => (c.checked = log.experiments.includes(c.value as Experiment)));
+    updateFillUsed();
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
@@ -262,9 +300,7 @@ export function initPostApp() {
   const readForm = () => ({
     date: date.value || nowInJapan().date,
     title: title.value.trim(),
-    experiments: experimentBoxes()
-      .filter((c) => c.checked)
-      .map((c) => c.value as Experiment),
+    experiments: checkedExperiments(),
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),

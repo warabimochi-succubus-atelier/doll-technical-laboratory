@@ -3,13 +3,21 @@
 // 仕様は docs/posting-app-spec.md
 import '../../styles/global.css';
 import { experiments } from '../../data/experiments';
-import { getLogs } from '../../lib/stats';
+import { formatDate, getLogs } from '../../lib/stats';
 import { url } from '../../lib/url';
 
 const logs = await getLogs();
 
 // これまでの件名（新しいログに出てきた順）
 const titles = [...new Set(logs.map((l) => l.data.title))];
+
+// 実験技術ごとの「前回の使用材料」（その実験技術を付けた、使用材料のあるいちばん新しいログ）
+const lastUsed = Object.fromEntries(
+  experiments.flatMap((e) => {
+    const log = logs.find((l) => l.data['実験技術'].includes(e) && l.data['使用材料'].length > 0);
+    return log ? [[e, { title: log.data.title, date: formatDate(log.data.date), used: log.data['使用材料'] }]] : [];
+  }),
+);
 
 const siteUrl = new URL(url('/'), Astro.site).href;
 ---
@@ -32,7 +40,7 @@ const siteUrl = new URL(url('/'), Astro.site).href;
       rel="stylesheet"
     />
   </head>
-  <body class="post-app" data-site-url={siteUrl}>
+  <body class="post-app" data-site-url={siteUrl} data-last-used={JSON.stringify(lastUsed)}>
     <header class="post-header">
       <h1>制作ログを投稿</h1>
       <button type="button" class="post-icon-btn" id="open-settings" aria-label="設定">⚙</button>
@@ -99,10 +107,14 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             </div>
           </fieldset>
 
-          <label class="post-field">
-            <span>使用材料 <small>道具も含む・1行に1つ</small></span>
+          <div class="post-field">
+            <div class="post-field-head">
+              <label for="used">使用材料 <small>道具も含む・1行に1つ</small></label>
+              <button type="button" class="post-btn post-btn-small" id="fill-used" disabled>前回の材料を入れる</button>
+            </div>
             <textarea id="used" rows="3"></textarea>
-          </label>
+            <p class="post-note" id="fill-used-note" aria-live="polite">実験技術を選ぶと、同じ実験技術の前回のログから材料を入れられます。</p>
+          </div>
           <label class="post-field">
             <span><span class="reaction">どやぁ</span> <small>成功・1行に1つ</small></span>
             <textarea id="doya" rows="5"></textarea>
