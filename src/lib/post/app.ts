@@ -13,7 +13,7 @@ import {
 } from './github';
 import { blobToBase64, resizeToJpeg, textToBase64 } from './image';
 import { buildLogMarkdown, nowInJapan, parseLogMarkdown, splitLines, type LogInput } from './markdown';
-import { REVIEW_PROMPT, REVIEW_URL } from './review-prompt';
+import { parseReview, REVIEW_PROMPT, REVIEW_URL } from './review-prompt';
 import { clearSettings, loadSettings, saveSettings, type Settings } from './storage';
 import type { Experiment } from '../../data/experiments';
 
@@ -305,6 +305,49 @@ export function initPostApp() {
     } catch {
       copyReviewNote.textContent = 'コピーできませんでした。もう一度押してください。';
     }
+  });
+
+  // ---- AIの答えを貼り付けて、どやぁ・ぐぬぬ・総合評価・改善提案に振り分ける ----
+  const reviewPaste = $<HTMLTextAreaElement>('review-paste');
+  const applyReviewBtn = $<HTMLButtonElement>('apply-review');
+  const applyReviewNote = $('apply-review-note');
+  const APPLY_HINT = applyReviewNote.textContent ?? '';
+  const updateApplyReview = () => (applyReviewBtn.disabled = !reviewPaste.value.trim());
+  reviewPaste.addEventListener('input', updateApplyReview);
+  form.addEventListener('reset', () =>
+    setTimeout(() => {
+      updateApplyReview();
+      applyReviewNote.textContent = APPLY_HINT;
+    }),
+  );
+  applyReviewBtn.addEventListener('click', () => {
+    const r = parseReview(reviewPaste.value);
+    const found = r.doya.length + r.gunu.length + r.suggestions.length + (r.score ? 1 : 0) + (r.review ? 1 : 0);
+    if (!found) {
+      applyReviewNote.textContent = '「良い点」「気になった点」「総合評価」「改善提案」の見出しが見つかりませんでした。';
+      return;
+    }
+    // 見つかった項目の欄だけを入れ替える。すでに書いてある欄があれば、上書きしてよいか聞く
+    const targets = [
+      [fields.doya, r.doya.join('\n')],
+      [fields.gunu, r.gunu.join('\n')],
+      [fields.score, r.score],
+      [fields.review, r.review],
+      [fields.suggestions, r.suggestions.join('\n')],
+    ].filter(([, v]) => v) as [HTMLInputElement | HTMLTextAreaElement, string][];
+    if (targets.some(([el]) => el.value.trim()) && !confirm('すでに書いてある欄を、AIの答えで置き換えます。よろしいですか？')) return;
+    for (const [el, v] of targets) el.value = v;
+    reviewPaste.value = '';
+    updateApplyReview();
+    applyReviewNote.textContent = [
+      r.doya.length && `どやぁ${r.doya.length}件`,
+      r.gunu.length && `ぐぬぬ${r.gunu.length}件`,
+      r.score && `総合評価${r.score}点`,
+      r.review && 'コメント',
+      r.suggestions.length && `改善提案${r.suggestions.length}件`,
+    ]
+      .filter(Boolean)
+      .join('・') + 'を入れました。内容を確かめてから投稿してください。';
   });
 
   const fillForm = (log: LogInput) => {
