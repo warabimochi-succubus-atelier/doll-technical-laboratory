@@ -92,10 +92,11 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <input type="date" id="date" />
           </label>
 
-          <label class="post-field">
-            <span>試したこと <small>試した技法や、目指した雰囲気などの狙い・1行に1つ</small></span>
+          <div class="post-field">
+            <label for="tried">試したこと <small>試した技法や、目指した雰囲気などの狙い・1行に1つ</small></label>
             <textarea id="tried" rows="3"></textarea>
-          </label>
+            <p class="post-note">レジン盛りなどの造形をしたときは、「口元をレジンで盛った」のように、どこに何をしたかも書いてください。AI は、ここに書いた造形だけを見て提案します（それ以外の顔の形は、ヘッドの元の形として扱います）。</p>
+          </div>
 
           <div class="post-field">
             <div class="post-field-head">
