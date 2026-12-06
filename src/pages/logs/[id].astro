@@ -42,6 +42,25 @@ const date = formatDate(entry.data.date);
     <Impressions log={entry} />
 
     <div class="prose log-body"><Content /></div>
+
+    {(entry.data['総合評価'] !== undefined || entry.data['総評']) && (
+      <>
+        <h2>総合評価</h2>
+        {entry.data['総合評価'] !== undefined && (
+          <p class="score"><span class="score-num">{entry.data['総合評価']}</span>点<span class="muted"> / 100</span></p>
+        )}
+        {entry.data['総評'] && <p class="review">{entry.data['総評']}</p>}
+      </>
+    )}
+
+    {entry.data['改善提案'].length > 0 && (
+      <>
+        <h2>改善提案</h2>
+        <ul class="used-list">
+          {entry.data['改善提案'].map((s) => <li>{s}</li>)}
+        </ul>
+      </>
+    )}
   </article>
   <p class="more"><a href={url('/logs/')}>← 制作ログ一覧へ</a></p>
 </BaseLayout>

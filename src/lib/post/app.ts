@@ -62,6 +62,9 @@ export function initPostApp() {
     used: $<HTMLTextAreaElement>('used'),
     doya: $<HTMLTextAreaElement>('doya'),
     gunu: $<HTMLTextAreaElement>('gunu'),
+    score: $<HTMLInputElement>('score'),
+    review: $<HTMLTextAreaElement>('review'),
+    suggestions: $<HTMLTextAreaElement>('suggestions'),
     memo: $<HTMLTextAreaElement>('memo'),
   };
   const formError = $('form-error');
@@ -313,6 +316,9 @@ export function initPostApp() {
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
+    fields.score.value = log.score;
+    fields.review.value = log.review;
+    fields.suggestions.value = log.suggestions.join('\n');
     fields.memo.value = log.memo;
   };
 
@@ -323,6 +329,9 @@ export function initPostApp() {
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),
+    score: fields.score.value.trim(),
+    review: fields.review.value,
+    suggestions: splitLines(fields.suggestions.value),
     memo: fields.memo.value,
   });
 
@@ -351,7 +360,9 @@ export function initPostApp() {
       ? 'GitHub の設定がまだです。右上の ⚙ から設定してください。'
       : !input.title
         ? '件名を入力してください。'
-        : photos.length === 0 && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim()
+        : input.score && !/^(100|[1-9]?\d)$/.test(input.score)
+        ? '総合評価は 0〜100 の数字で入力してください。'
+        : photos.length === 0 && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim() && !input.score && !input.review.trim() && !input.suggestions.length
           ? '写真・使用材料・研究成果・メモのどれかを入力してください。'
           : hasNewPhotos && !bgCheck.checked
             ? '写真の背景を確認して、チェックを入れてください。'

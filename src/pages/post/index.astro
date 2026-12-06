@@ -130,6 +130,15 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <span><span class="reaction">ぐぬぬ</span> <small>苦戦・1行に1つ</small></span>
             <textarea id="gunu" rows="5"></textarea>
           </label>
+          <div class="post-field">
+            <label for="score">総合評価 <small>100点満点・コメント</small></label>
+            <span class="post-score"><input type="text" id="score" inputmode="numeric" maxlength="3" autocomplete="off" /> 点</span>
+            <textarea id="review" rows="2" aria-label="総合評価のコメント"></textarea>
+          </div>
+          <label class="post-field">
+            <span>改善提案 <small>1行に1つ</small></span>
+            <textarea id="suggestions" rows="5"></textarea>
+          </label>
           <label class="post-field">
             <span>メモ</span>
             <textarea id="memo" rows="3"></textarea>

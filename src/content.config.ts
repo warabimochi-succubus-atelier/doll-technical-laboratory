@@ -38,6 +38,10 @@ const logs = defineCollection({
     // 感想は どやぁ / ぐぬぬ に分けて書く（どちらも省略・空欄可）
     'どやぁ': impressionList,
     'ぐぬぬ': impressionList,
+    // AI などによる評価（どれも省略・空欄可）。総合評価は 0〜100 の点数、総評はそのひとこと
+    '総合評価': z.preprocess((v) => (v === '' || v == null ? undefined : v), z.number().int().min(0).max(100).optional()),
+    '総評': z.preprocess((v) => v ?? '', z.string()),
+    '改善提案': impressionList,
     // 「はて？」は廃止した。中身が残っていると黙って表示から消えるので、ビルドを止めて知らせる
     'はて？': z.preprocess(
       (v) => v ?? [],

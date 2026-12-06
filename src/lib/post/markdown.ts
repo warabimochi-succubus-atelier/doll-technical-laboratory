@@ -12,6 +12,9 @@ export interface LogInput {
   used: string[]; // 使用材料
   doya: string[];
   gunu: string[];
+  score: string; // 総合評価（0〜100 の数字。なければ空文字）
+  review: string; // 総評（総合評価のひとこと）
+  suggestions: string[]; // 改善提案
   memo: string;
 }
 
@@ -34,6 +37,10 @@ export function buildLogMarkdown(input: LogInput): string {
     list('使用材料', input.used),
     list('どやぁ', input.doya),
     list('ぐぬぬ', input.gunu),
+    // 評価は入れたときだけ書く
+    ...(input.score ? [`総合評価: ${Number(input.score)}`] : []),
+    ...(input.review.trim() ? [`総評: ${quote(input.review.trim())}`] : []),
+    ...(input.suggestions.length ? [list('改善提案', input.suggestions)] : []),
     '---',
     '',
     input.memo.trim(),
@@ -140,6 +147,9 @@ export function parseLogMarkdown(text: string): LogInput {
     doya: arr('どやぁ'),
     // 「はて？」は廃止したので、以前のログに残っていればぐぬぬに含める
     gunu: [...arr('ぐぬぬ'), ...arr('はて？')],
+    score: str('総合評価'),
+    review: str('総評'),
+    suggestions: arr('改善提案'),
     memo: body.trim(),
   };
 }
