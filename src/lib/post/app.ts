@@ -62,8 +62,6 @@ export function initPostApp() {
     used: $<HTMLTextAreaElement>('used'),
     doya: $<HTMLTextAreaElement>('doya'),
     gunu: $<HTMLTextAreaElement>('gunu'),
-    score: $<HTMLInputElement>('score'),
-    review: $<HTMLTextAreaElement>('review'),
     suggestions: $<HTMLTextAreaElement>('suggestions'),
     memo: $<HTMLTextAreaElement>('memo'),
   };
@@ -307,7 +305,7 @@ export function initPostApp() {
     }
   });
 
-  // ---- AIの答えを貼り付けて、どやぁ・ぐぬぬ・総合評価・改善提案に振り分ける ----
+  // ---- AIの答えを貼り付けて、どやぁ・ぐぬぬ・改善提案に振り分ける ----
   const reviewPaste = $<HTMLTextAreaElement>('review-paste');
   const applyReviewBtn = $<HTMLButtonElement>('apply-review');
   const applyReviewNote = $('apply-review-note');
@@ -322,19 +320,17 @@ export function initPostApp() {
   );
   applyReviewBtn.addEventListener('click', () => {
     const r = parseReview(reviewPaste.value);
-    const found = r.doya.length + r.gunu.length + r.suggestions.length + (r.score ? 1 : 0) + (r.review ? 1 : 0);
+    const found = r.doya.length + r.gunu.length + r.suggestions.length;
     if (!found) {
-      applyReviewNote.textContent = '「良い点」「気になった点」「総合評価」「改善提案」の見出しが見つかりませんでした。';
+      applyReviewNote.textContent = '「良い点」「気になった点」「改善提案」の見出しが見つかりませんでした。';
       return;
     }
     // 見つかった項目の欄だけを入れ替える。すでに書いてある欄があれば、上書きしてよいか聞く
     const targets = [
       [fields.doya, r.doya.join('\n')],
       [fields.gunu, r.gunu.join('\n')],
-      [fields.score, r.score],
-      [fields.review, r.review],
       [fields.suggestions, r.suggestions.join('\n')],
-    ].filter(([, v]) => v) as [HTMLInputElement | HTMLTextAreaElement, string][];
+    ].filter(([, v]) => v) as [HTMLTextAreaElement, string][];
     if (targets.some(([el]) => el.value.trim()) && !confirm('すでに書いてある欄を、AIの答えで置き換えます。よろしいですか？')) return;
     for (const [el, v] of targets) el.value = v;
     reviewPaste.value = '';
@@ -342,8 +338,6 @@ export function initPostApp() {
     applyReviewNote.textContent = [
       r.doya.length && `どやぁ${r.doya.length}件`,
       r.gunu.length && `ぐぬぬ${r.gunu.length}件`,
-      r.score && `総合評価${r.score}点`,
-      r.review && 'コメント',
       r.suggestions.length && `改善提案${r.suggestions.length}件`,
     ]
       .filter(Boolean)
@@ -359,8 +353,6 @@ export function initPostApp() {
     fields.used.value = log.used.join('\n');
     fields.doya.value = log.doya.join('\n');
     fields.gunu.value = log.gunu.join('\n');
-    fields.score.value = log.score;
-    fields.review.value = log.review;
     fields.suggestions.value = log.suggestions.join('\n');
     fields.memo.value = log.memo;
   };
@@ -372,8 +364,6 @@ export function initPostApp() {
     used: splitLines(fields.used.value),
     doya: splitLines(fields.doya.value),
     gunu: splitLines(fields.gunu.value),
-    score: fields.score.value.trim(),
-    review: fields.review.value,
     suggestions: splitLines(fields.suggestions.value),
     memo: fields.memo.value,
   });
@@ -403,9 +393,7 @@ export function initPostApp() {
       ? 'GitHub の設定がまだです。右上の ⚙ から設定してください。'
       : !input.title
         ? '件名を入力してください。'
-        : input.score && !/^(100|[1-9]?\d)$/.test(input.score)
-        ? '総合評価は 0〜100 の数字で入力してください。'
-        : photos.length === 0 && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim() && !input.score && !input.review.trim() && !input.suggestions.length
+        : photos.length === 0 && !input.doya.length && !input.gunu.length && !input.used.length && !input.memo.trim() && !input.suggestions.length
           ? '写真・使用材料・研究成果・メモのどれかを入力してください。'
           : hasNewPhotos && !bgCheck.checked
             ? '写真の背景を確認して、チェックを入れてください。'

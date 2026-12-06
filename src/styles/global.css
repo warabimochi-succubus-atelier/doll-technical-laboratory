@@ -320,12 +320,3 @@ main { max-width: 880px; margin: 0 auto; padding: 1.5rem 16px; }
 }
 
 .post-tab { white-space: nowrap; font-size: .95rem; }
-
-/* 制作ログの総合評価（点数と総評） */
-.score { margin: 0 0 .25rem; }
-.score-num { font-family: var(--font-title); font-size: 2rem; color: var(--accent); margin-right: .15rem; }
-.review { margin: 0 0 1rem; white-space: pre-line; }
-
-/* 投稿アプリの総合評価の点数欄（幅を3桁ぶんにする） */
-.post-score { display: flex; align-items: center; gap: .4rem; }
-.post-field .post-score input[type='text'] { width: 5em; }

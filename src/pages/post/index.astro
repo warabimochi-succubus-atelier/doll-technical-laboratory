@@ -126,7 +126,7 @@ const siteUrl = new URL(url('/'), Astro.site).href;
               <span></span>
               <button type="button" class="post-btn post-btn-small" id="apply-review" disabled>振り分ける</button>
             </div>
-            <p class="post-note" id="apply-review-note" aria-live="polite">良い点はどやぁ、気になった点はぐぬぬ、総合評価と改善提案はそれぞれの欄に入ります。</p>
+            <p class="post-note" id="apply-review-note" aria-live="polite">良い点はどやぁ、気になった点はぐぬぬ、改善提案は改善提案の欄に入ります。</p>
           </div>
           <label class="post-field">
             <span><span class="reaction">どやぁ</span> <small>成功・1行に1つ</small></span>
@@ -136,11 +136,6 @@ const siteUrl = new URL(url('/'), Astro.site).href;
             <span><span class="reaction">ぐぬぬ</span> <small>苦戦・1行に1つ</small></span>
             <textarea id="gunu" rows="5"></textarea>
           </label>
-          <div class="post-field">
-            <label for="score">総合評価 <small>100点満点・コメント</small></label>
-            <span class="post-score"><input type="text" id="score" inputmode="numeric" maxlength="3" autocomplete="off" /> 点</span>
-            <textarea id="review" rows="2" aria-label="総合評価のコメント"></textarea>
-          </div>
           <label class="post-field">
             <span>改善提案 <small>1行に1つ</small></span>
             <textarea id="suggestions" rows="5"></textarea>
